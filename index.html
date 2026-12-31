@@ -27,12 +27,13 @@
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 
     <!-- Preload critical resources -->
-    <link rel="preload" href="style.css?v=20260609-mobile-tabs" as="style">
-    <link rel="preload" href="script.js?v=20260609-mobile-tabs" as="script">
+    <link rel="preload" href="style.css?v=20261231-redesign3" as="style">
+    <link rel="preload" href="script.js?v=20261231-redesign3" as="script">
     <link rel="preload" href="data/restaurants.json" as="fetch" crossorigin>
 
     <!-- DNS prefetch for external resources -->
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
 
     <!-- Open Graph / Facebook -->
@@ -89,15 +90,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- MapLibre CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 
     <!-- Local CSS -->
-    <link rel="stylesheet" href="style.css?v=20260609-mobile-tabs">
+    <link rel="stylesheet" href="style.css?v=20261231-redesign3">
 </head>
 
 <body>
@@ -105,50 +105,62 @@
         <aside class="sidebar">
             <div class="floating-search-header">
                 <header class="header">
+                    <p class="kicker">Guide des tables · France</p>
                     <h1 class="title">Dining Map</h1>
                     <p class="subtitle">Tables gastronomiques partenaires à travers la France</p>
                 </header>
 
                 <div id="search-container">
                     <div class="search-wrapper">
-                        <svg class="icon search-icon" viewBox="0 0 24 24">
+                        <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
                             <path
                                 d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                         </svg>
-                        <input type="text" id="restaurant-search" placeholder="Rechercher un restaurant, une ville, une cuisine...">
+                        <input type="text" id="restaurant-search" placeholder="Restaurant, ville ou cuisine"
+                            autocomplete="off">
                         <button class="clear-search" id="clear-search" type="button" aria-label="Effacer la recherche">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                                <path
+                                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                             </svg>
                         </button>
                     </div>
                 </div>
-
             </div>
 
             <section class="results-sheet">
                 <div id="filters-container" class="filters-container">
                     <div class="filter-section">
                         <div class="filter-heading">
-                            <div class="filter-label">Distinctions</div>
-                            <button id="clear-all-filters" class="clear-all-filters" type="button">Réinitialiser</button>
+                            <div class="filter-label">Distinction</div>
+                            <button id="clear-all-filters" class="clear-all-filters" type="button">Tout effacer</button>
                         </div>
                         <div id="stars-filter" class="chip-row" role="group" aria-label="Filtrer par distinction">
-                            <button class="filter-chip active" type="button" data-filter-type="stars" data-filter-value="">Toutes</button>
-                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="starred">Étoilés</button>
-                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="3 Stars">3★</button>
-                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="2 Stars">2★</button>
-                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="1 Star">1★</button>
-                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="null">Sans étoile</button>
+                            <button class="filter-chip active" type="button" data-filter-type="stars" data-filter-value=""
+                                aria-pressed="true">Toutes</button>
+                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="starred"
+                                aria-pressed="false">Étoilées</button>
+                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="3 Stars"
+                                aria-pressed="false">3★</button>
+                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="2 Stars"
+                                aria-pressed="false">2★</button>
+                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="1 Star"
+                                aria-pressed="false">1★</button>
+                            <button class="filter-chip" type="button" data-filter-type="stars" data-filter-value="null"
+                                aria-pressed="false">Sans étoile</button>
                         </div>
                     </div>
 
                     <div class="filter-section">
                         <div class="filter-label">Cuisine</div>
-                        <div id="cuisine-filter" class="chip-row" role="group" aria-label="Filtrer par cuisine">
-                            <button class="filter-chip active" type="button" data-filter-type="cuisine" data-filter-value="">Toutes</button>
+                        <div id="cuisine-filter" class="chip-row wrap" role="group" aria-label="Filtrer par cuisine">
+                            <button class="filter-chip active" type="button" data-filter-type="cuisine" data-filter-value=""
+                                aria-pressed="true">Toutes</button>
                         </div>
+                    </div>
+
+                    <div class="results-meta">
+                        <p id="results-count">Chargement des tables…</p>
                     </div>
                 </div>
 
@@ -159,7 +171,12 @@
         </aside>
 
         <main class="map-container">
-            <div id="map"></div>
+            <div id="map" role="application" aria-label="Carte des tables gastronomiques"></div>
+            <div class="map-legend" aria-hidden="true">
+                <span><i class="legend-dot starred"></i> Étoilée</span>
+                <span><i class="legend-dot"></i> Table</span>
+            </div>
+            <div id="map-empty" class="map-empty" hidden>Aucune table à afficher</div>
         </main>
 
         <nav class="view-toggle" aria-label="Changer de vue">
@@ -168,12 +185,11 @@
         </nav>
     </div>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <!-- MapLibre JS -->
+    <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js" defer></script>
 
     <!-- Local JS -->
-    <script src="script.js?v=20260609-mobile-tabs" defer></script>
+    <script src="script.js?v=20261231-redesign3" defer></script>
 </body>
 
 </html>
